@@ -70,10 +70,8 @@ async def lifespan(app: FastAPI):
 
     # Validate critical API keys
     keys_status = {
-        "OpenAI": bool(os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_API_KEY") != "sk-..."),
+        "Groq": bool(os.getenv("GROQ_API_KEY") and os.getenv("GROQ_API_KEY") != "gsk-..."),
         "ElevenLabs": bool(os.getenv("ELEVENLABS_API_KEY") and os.getenv("ELEVENLABS_API_KEY") != "..."),
-        "Tavily": bool(os.getenv("TAVILY_API_KEY") and os.getenv("TAVILY_API_KEY") != "tvly-..."),
-        "Weather": bool(os.getenv("OPENWEATHERMAP_API_KEY") and os.getenv("OPENWEATHERMAP_API_KEY") != "..."),
     }
 
     for service, available in keys_status.items():
@@ -190,9 +188,8 @@ async def health_check():
             "api": "online",
             "memory_banks": memory_status,
             "stored_memories": memory_count,
-            "openai_configured": bool(os.getenv("OPENAI_API_KEY") and os.getenv("OPENAI_API_KEY") != "sk-..."),
+            "groq_configured": bool(os.getenv("GROQ_API_KEY") and os.getenv("GROQ_API_KEY") != "gsk-..."),
             "elevenlabs_configured": bool(os.getenv("ELEVENLABS_API_KEY") and os.getenv("ELEVENLABS_API_KEY") != "..."),
-            "tavily_configured": bool(os.getenv("TAVILY_API_KEY") and os.getenv("TAVILY_API_KEY") != "tvly-..."),
         },
     }
 

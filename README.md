@@ -10,9 +10,9 @@ A production-ready personal AI assistant inspired by Iron Man's JARVIS, built wi
 
 | Category | Capability | Free Tier / Keyless |
 |---|---|---|
-| 🧠 **AI Brain** | GPT-4o (Brain) | OpenAI $5 Credit / Local (Ollama) |
+| 🧠 **AI Brain** | **Groq (Llama 3.3)** | **100% Free & Fast** |
 | 🎤 **Voice Input** | Whisper API | OpenAI pay-as-you-go |
-| 🔊 **Voice Output** | ElevenLabs TTS | **Free Tier** (10k chars/mo) |
+| 🔊 **Voice Output** | ElevenLabs / **Local** | **Free / Keyless** |
 | 🔍 **Web Search** | **DuckDuckGo** | **100% Free & Keyless** |
 | 🌦️ **Weather** | **wttr.in** | **100% Free & Keyless** |
 | 💾 **Memory** | Redis + ChromaDB | **Open Source (Free)** |

@@ -1,32 +1,15 @@
-"""
-JARVIS Brain — LangChain Agent + GPT-4o + Streaming
-Uses create_openai_tools_agent + AgentExecutor with all 10 tools.
-"""
-
 import os
 import logging
 from typing import AsyncGenerator, List, Dict, Any, Optional
 
-from langchain_openai import ChatOpenAI
-try:
-    from langchain.agents import create_openai_tools_agent, AgentExecutor
-except ImportError:
-    try:
-        from langchain_classic.agents import create_openai_tools_agent, AgentExecutor
-    except ImportError:
-        # Fallback to generic agent creation if both fail
-        from langchain.agents import AgentExecutor
-        def create_openai_tools_agent(*args, **kwargs):
-            raise ImportError("Could not find create_openai_tools_agent in langchain or langchain_classic")
-
+from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-try:
-    from langchain.callbacks.streaming_stdout import StreamingStdOutCallbackHandler
-except ImportError:
-    from langchain_core.callbacks import StreamingStdOutCallbackHandler
-
+from langchain.agents import AgentExecutor, create_tool_calling_agent
 from dotenv import load_dotenv
+
+load_dotenv()
+
 
 from agent.prompts import JARVIS_SYSTEM_PROMPT, get_time_of_day
 from agent.memory import (
@@ -40,8 +23,8 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-MODEL_NAME = os.getenv("OPENAI_MODEL", "gpt-4o")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+MODEL_NAME = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 
 def _build_prompt() -> ChatPromptTemplate:
@@ -56,21 +39,32 @@ def _build_prompt() -> ChatPromptTemplate:
 
 def _build_agent() -> AgentExecutor:
     """Build and return the JARVIS AgentExecutor."""
-    if not OPENAI_API_KEY or OPENAI_API_KEY == "sk-...":
+    if not GROQ_API_KEY or GROQ_API_KEY == "gsk-...":
         raise ValueError(
-            "OPENAI_API_KEY is not configured. "
+            "GROQ_API_KEY is not configured. "
             "Please add your key to the .env file."
         )
 
-    llm = ChatOpenAI(
+    llm = ChatGroq(
         model=MODEL_NAME,
-        api_key=OPENAI_API_KEY,
+        api_key=GROQ_API_KEY,
         temperature=0.7,
         streaming=True,
     )
 
     prompt = _build_prompt()
-    agent = create_openai_tools_agent(llm, ALL_TOOLS, prompt)
+    
+    # Try multiple agent creation methods for maximum compatibility
+    try:
+        agent = create_tool_calling_agent(llm, ALL_TOOLS, prompt)
+    except Exception:
+        try:
+            from langchain.agents import create_openai_tools_agent
+            agent = create_openai_tools_agent(llm, ALL_TOOLS, prompt)
+        except Exception as e:
+            logger.error(f"Failed to create agent: {e}")
+            raise
+
     executor = AgentExecutor(
         agent=agent,
         tools=ALL_TOOLS,
@@ -154,10 +148,10 @@ async def chat(
 
     except ValueError as e:
         error_str = str(e)
-        if "OPENAI_API_KEY" in error_str:
+        if "GROQ_API_KEY" in error_str:
             return (
-                "⚠️ JARVIS needs an OpenAI API key to function. "
-                "Please add OPENAI_API_KEY to your .env file, Sir."
+                "⚠️ JARVIS needs a Groq API key to function. "
+                "Please add GROQ_API_KEY to your .env file, Sir."
             )
         raise
     except Exception as e:
@@ -178,9 +172,9 @@ async def stream_chat(
     Yields string chunks as they arrive from the LLM.
     """
     try:
-        llm = ChatOpenAI(
+        llm = ChatGroq(
             model=MODEL_NAME,
-            api_key=OPENAI_API_KEY,
+            api_key=GROQ_API_KEY,
             temperature=0.7,
             streaming=True,
         )
@@ -214,8 +208,8 @@ async def stream_chat(
 
     except ValueError as e:
         error_msg = (
-            "⚠️ JARVIS requires an OpenAI API key. "
-            "Please configure OPENAI_API_KEY in your .env file, Sir."
+            "⚠️ JARVIS requires a Groq API key. "
+            "Please configure GROQ_API_KEY in your .env file, Sir."
         )
         yield error_msg
     except Exception as e:
