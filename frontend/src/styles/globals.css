@@ -1,0 +1,252 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap');
+
+/* ─────────────────────────────────────────────── */
+/* Base Reset & Variables                          */
+/* ─────────────────────────────────────────────── */
+:root {
+  --jarvis-blue: #00BFFF;
+  --jarvis-cyan: #00FFFF;
+  --jarvis-dark: rgba(0, 5, 15, 0.97);
+  --jarvis-panel: rgba(0, 20, 40, 0.70);
+  --jarvis-border: rgba(0, 191, 255, 0.25);
+  --jarvis-glow: 0 0 20px rgba(0, 191, 255, 0.3);
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: var(--jarvis-dark);
+  color: rgba(200, 230, 255, 0.9);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Scrollbar Styling                               */
+/* ─────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 191, 255, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 191, 255, 0.45);
+}
+
+/* ─────────────────────────────────────────────── */
+/* HUD Corner Brackets                             */
+/* ─────────────────────────────────────────────── */
+.hud-bracket {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.hud-bracket.top-left::before,
+.hud-bracket.top-left::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 191, 255, 0.6);
+}
+.hud-bracket.top-left::before {
+  top: 0; left: 0;
+  width: 40px; height: 2px;
+}
+.hud-bracket.top-left::after {
+  top: 0; left: 0;
+  width: 2px; height: 40px;
+}
+
+.hud-bracket.top-right::before,
+.hud-bracket.top-right::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 191, 255, 0.6);
+}
+.hud-bracket.top-right::before {
+  top: 0; right: 0;
+  width: 40px; height: 2px;
+}
+.hud-bracket.top-right::after {
+  top: 0; right: 0;
+  width: 2px; height: 40px;
+}
+
+.hud-bracket.bottom-left::before,
+.hud-bracket.bottom-left::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 191, 255, 0.6);
+}
+.hud-bracket.bottom-left::before {
+  bottom: 0; left: 0;
+  width: 40px; height: 2px;
+}
+.hud-bracket.bottom-left::after {
+  bottom: 0; left: 0;
+  width: 2px; height: 40px;
+}
+
+.hud-bracket.bottom-right::before,
+.hud-bracket.bottom-right::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 191, 255, 0.6);
+}
+.hud-bracket.bottom-right::before {
+  bottom: 0; right: 0;
+  width: 40px; height: 2px;
+}
+.hud-bracket.bottom-right::after {
+  bottom: 0; right: 0;
+  width: 2px; height: 40px;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Scan Line Animation                             */
+/* ─────────────────────────────────────────────── */
+@keyframes scanLine {
+  0%   { top: -2px; opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 0.8; }
+  100% { top: 100vh; opacity: 0; }
+}
+
+.scan-line {
+  animation: scanLine 8s linear infinite;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Speaking Ring Animation                         */
+/* ─────────────────────────────────────────────── */
+@keyframes speakingRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+.speaking-ring {
+  animation: speakingRing 1.5s ease-out infinite;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Status Dot Pulse                                */
+/* ─────────────────────────────────────────────── */
+@keyframes statusPulse {
+  0%, 100% { box-shadow: 0 0 4px currentColor; }
+  50% { box-shadow: 0 0 12px currentColor, 0 0 20px currentColor; }
+}
+
+.status-pulse {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────── */
+/* HUD Side Data Bars                              */
+/* ─────────────────────────────────────────────── */
+@keyframes dataFlicker {
+  0%, 100% { opacity: 0.3; width: var(--w, 20px); }
+  50%       { opacity: 0.6; width: calc(var(--w, 20px) * 1.3); }
+}
+
+.hud-side-bar {
+  animation: dataFlicker 3s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Glassmorphism Base                              */
+/* ─────────────────────────────────────────────── */
+.glass {
+  background: rgba(0, 20, 40, 0.70);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 191, 255, 0.25);
+  border-radius: 16px;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Text glow utilities                             */
+/* ─────────────────────────────────────────────── */
+.text-glow-blue {
+  color: var(--jarvis-blue);
+  text-shadow: 0 0 10px rgba(0, 191, 255, 0.5);
+}
+
+.text-glow-cyan {
+  color: var(--jarvis-cyan);
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+/* ─────────────────────────────────────────────── */
+/* Orb ambient glow (behind canvas)                */
+/* ─────────────────────────────────────────────── */
+.orb-glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 191, 255, 0.15) 0%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: orbGlowPulse 3s ease-in-out infinite;
+}
+
+@keyframes orbGlowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50%       { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* ─────────────────────────────────────────────── */
+/* Input focus ring                                */
+/* ─────────────────────────────────────────────── */
+input:focus {
+  outline: none;
+}
+
+input::placeholder {
+  color: rgba(0, 191, 255, 0.35);
+}
+
+/* ─────────────────────────────────────────────── */
+/* Button hover glow                               */
+/* ─────────────────────────────────────────────── */
+.btn-glow:hover {
+  box-shadow: 0 0 16px rgba(0, 191, 255, 0.4);
+  transition: box-shadow 0.2s;
+}
+
+/* ─────────────────────────────────────────────── */
+/* Tailwind base import                            */
+/* ─────────────────────────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────── */
+/* Tailwind Overrides                              */
+/* ─────────────────────────────────────────────── */
+@layer utilities {
+  .font-mono {
+    font-family: var(--font-mono, 'JetBrains Mono', 'Courier New', monospace);
+  }
+}
